@@ -1,0 +1,128 @@
+/* ==========================================================================
+   CV Intel Egypt — "Calm" theme layer  (v1, for app build 1.5.1)
+   Loaded AFTER the app's own stylesheet. CSS only: no data or logic touched.
+   Derived from the UI/UX Pro Max design-system run (Minimalism/Swiss,
+   App-Shell pattern), corrected for Arabic RTL and the existing navy brand.
+   Target runtime: Electron 33 / Chromium 130 (:has, logical props OK).
+   ========================================================================== */
+
+/* ---------- 1. Tokens (overrides the app's own variables) ---------- */
+:root {
+  --bg: #f5f7fa;
+  --panel: #ffffff;
+  --panel2: #f3f5f8;
+  --text: #1b2530;          /* 15.5:1 on #fff */
+  --muted: #5b6774;         /* 5.8:1 on #fff  (was #66727f, 4.9:1) */
+  --line: #e3e8ee;
+  --accent: #1c5fb8;        /* 6.2:1 on #fff — navy-family blue */
+  --accent2: #edf3fb;
+  --side: #14324f;          /* existing brand navy, kept */
+  --side-text: #c9d6e3;
+  --danger: #b42318;
+  --ok: #1a7f4e;
+  --warn-bg: #fff8e6;
+  --warn-line: #e3b341;
+  --shadow: none;
+  --radius: 8px;
+}
+[data-theme=dark] {
+  --bg: #10141a; --panel: #171d25; --panel2: #1d242e; --text: #e4e9f0;
+  --muted: #9aa6b4; --line: #29323e; --accent: #6aa8ff; --accent2: #1b2a3d;
+  --side: #0b1016; --side-text: #b9c5d2;
+}
+
+html, body { font-size: 14px; line-height: 1.6; }
+h2 { font-size: 20px; font-weight: 700; }
+h3 { font-size: 15px; font-weight: 600; }
+.card { border-radius: var(--radius); box-shadow: none; }
+
+/* Mixed Arabic/English sentences: let each paragraph pick its own direction
+   (fixes ".This workspace contains…" punctuation landing on the wrong side). */
+.warn, .warnbox, .note, .card li, .tbl td, .md p,
+.page :is(div, p, li):not(:has(*)):not(.stat *) { unicode-bidi: plaintext; }
+
+/* ---------- 2. Sidebar: no emoji, 6 labelled groups ---------- */
+.sidebar .nav > span { display: none; }               /* emoji icons */
+.sidebar .nav { padding: 6px 12px; font-size: 13.5px; border-radius: 6px; }
+.sidebar .nav.on {
+  background: rgba(255,255,255,.12); color: #fff; font-weight: 600;
+  box-shadow: inset 3px 0 0 #8cc4ff;
+}
+[dir=rtl] .sidebar .nav.on { box-shadow: inset -3px 0 0 #8cc4ff; }
+
+@media (min-width: 901px) {
+  .sidebar .nav { position: relative; }
+  .sidebar .nav:is(:nth-of-type(1), :nth-of-type(3), :nth-of-type(7),
+                   :nth-of-type(11), :nth-of-type(16), :nth-of-type(21)) { margin-top: 26px; }
+  .sidebar .nav:is(:nth-of-type(1), :nth-of-type(3), :nth-of-type(7),
+                   :nth-of-type(11), :nth-of-type(16), :nth-of-type(21))::before {
+    position: absolute; top: -21px; inset-inline-start: 12px;
+    font-size: 11px; font-weight: 600; letter-spacing: .02em;
+    color: rgba(201,214,227,.6); pointer-events: none;
+  }
+  .sidebar .nav:nth-of-type(1)::before  { content: "نظرة عامة"; }
+  .sidebar .nav:nth-of-type(3)::before  { content: "السوق"; }
+  .sidebar .nav:nth-of-type(7)::before  { content: "الاتصال والتقنية"; }
+  .sidebar .nav:nth-of-type(11)::before { content: "التنظيم والأسطول"; }
+  .sidebar .nav:nth-of-type(16)::before { content: "المعرفة"; }
+  .sidebar .nav:nth-of-type(21)::before { content: "الأدوات"; }
+  [lang=en] .sidebar .nav:nth-of-type(1)::before  { content: "Overview"; }
+  [lang=en] .sidebar .nav:nth-of-type(3)::before  { content: "Market"; }
+  [lang=en] .sidebar .nav:nth-of-type(7)::before  { content: "Connectivity"; }
+  [lang=en] .sidebar .nav:nth-of-type(11)::before { content: "Regulatory & fleet"; }
+  [lang=en] .sidebar .nav:nth-of-type(16)::before { content: "Knowledge"; }
+  [lang=en] .sidebar .nav:nth-of-type(21)::before { content: "Tools"; }
+}
+
+/* ---------- 3. Market tree: quieter rows ---------- */
+.market .tnode .ticon { display: none; }                /* 🏢 on every row */
+.market .lvl-agent > .thead { background: var(--panel); }
+.market .tnode .thead { padding: 8px 12px; gap: 8px; flex-wrap: nowrap; }
+.market .thead > .small.muted { min-width: 0; flex: 0 1 auto; }
+.market .thead > b { flex-shrink: 0; white-space: nowrap; }
+.market .ttags { flex-wrap: nowrap; flex-shrink: 0; }
+.market .ttools { flex-shrink: 0; }
+.market .tnode .thead:hover { background: var(--panel2); }
+.market .lvl-agent > .thead b { font-size: 14px; font-weight: 600; }
+
+/* Row actions: shown on hover / keyboard focus / selection only.
+   On touch screens (no hover) they stay visible. */
+@media (hover: hover) {
+  .market .ttools { opacity: 1; visibility: hidden; }
+  .market .thead:hover .ttools,
+  .market .thead:focus-within .ttools,
+  .market .thead.sel .ttools { visibility: visible; }
+}
+
+/* Counts: plain number, not a blue pill */
+.market .count { background: transparent; min-width: 28px; font-weight: 600; color: var(--muted); }
+
+/* Licence badge: only meaningful states get colour; "unspecified" is plain text */
+.badge { border-radius: 4px; padding: 0 6px; font-size: 11.5px; line-height: 1.7; }
+.badge.lic-unspecified { background: transparent; border-color: transparent; color: var(--muted); }
+.badge.lic-licensed { background: #e7f5ee; color: #14663f; border-color: #b6e0c9; }
+
+/* RTL fixes for the app's own rules (they were hard-coded left-to-right) */
+[dir=rtl] .market .tnode .thead.sel { box-shadow: inset -3px 0 0 var(--accent); }
+[dir=rtl] .thead.cv-data     { background: linear-gradient(to left, rgba(30,160,80,.12), transparent 60%); }
+[dir=rtl] .thead.cv-declared { background: linear-gradient(to left, rgba(30,160,80,.05), transparent 60%); }
+
+/* Detail panel: narrower while nothing is selected */
+.mt-layout:not(:has(.mt-detail .mt-card)) { grid-template-columns: minmax(0,1fr) 280px; }
+
+/* Filter bar: one calm row */
+.mt-filters { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; }
+
+/* ---------- 4. Dashboard: lighter KPI tiles ---------- */
+.stats { gap: 10px; }
+.stat { border-radius: var(--radius); padding: 10px 14px; min-width: 120px; }
+.stat .v { font-size: 22px; font-weight: 700; color: var(--text); }
+.stat .l { font-size: 12px; }
+
+/* ---------- 5. Buttons & inputs ---------- */
+button.primary { background: var(--accent); border-color: var(--accent); }
+input:not([type=checkbox]):not([type=radio]), select, textarea { border-radius: 6px; padding: 6px 10px; }
+.gsearch { background: var(--panel2) !important; border-color: transparent !important; }
+.gsearch:focus { background: var(--panel) !important; border-color: var(--accent) !important; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
